@@ -6,7 +6,7 @@
 <base target="_self">
 <title>FCL 整柜自动报价 · 澳洲FCL客户管理系统</title>
 <script src="../vendor/exceljs.min.mjs"></script>
-<script src="../js/excel-quote-style.mjs?v=20261125f"></script>
+<script src="../js/excel-quote-style.mjs?v=20261130a"></script>
 <script src="../js/clearance.mjs?v=20261119a"></script>
 <script src="../js/chafta.mjs?v=20261119a"></script>
 <style>
@@ -2667,14 +2667,14 @@ async function exportExcelCustomer(){
   wb.creator = 'GlobalVertical';
   const ws = wb.addWorksheet(t('q_title'), {
     pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1,
-      horizontalCentered: true, margins: { left: 0.1, right: 0.1, top: 0.1, bottom: 0, header: 0, footer: 0 } }
+      horizontalCentered: true, margins: { left: 0, right: 0, top: 0, bottom: 0, header: 0, footer: 0 } }
   });
   /* ---- 统一排版引擎：天蓝/银蓝渐变 · 楷体/ Times New Roman · 自动换行居中 ---- */
   const GVX = window.GVXls;
   if(!GVX){ alertModal(t('ex_no_lib')); return; }
   const th = GVX.theme(S.lang);
   const P = th.pal;
-  const COLS = [5.5, 34, 11, 6, 14.5, 16, 28];
+  const COLS = [5, 32, 10.4, 6, 14, 15, 26];
   const ctx = { th: th, colWidths: COLS, rows: {} };
   const put = (r, c, v, o)=> GVX.put(ws, r, c, v, o || {}, ctx);
   const full = { span: [1, 7], border: false };
@@ -2689,8 +2689,8 @@ async function exportExcelCustomer(){
     /* 左上角公司 LOGO：128 × 47px，右侧留白，与标题区共处一个色带 */
     ws.addImage(imgId, { tl:{ col:0.04, row:0.05 }, ext:{ width:128, height:47 } });
   }catch(e){}
-  put(1, 3, t('q_title'), { size: 20, bold: true, color: P.navy, span: [3, 7], border: false, height: 32 });
-  put(2, 3, 'GlobalVertical Logistics · global-vertical.com', { size: 8.5, color: P.muted, span: [3, 7], border: false, height: 16 });
+  put(1, 3, t('q_title'), { size: 20, bold: true, color: P.navy, span: [3, 7], border: false, height: 30 });
+  put(2, 3, 'GlobalVertical Logistics · global-vertical.com', { size: 8.5, color: P.muted, span: [3, 7], border: false, height: 15 });
   GVX.gradRow(ws, 1, 1, 7, P.sky3, P.silver2);   /* 标题区：天蓝 → 银蓝 渐变底 */
   GVX.gradRow(ws, 2, 1, 7, P.sky3, P.silver2);
   GVX.gradRow(ws, 3, 1, 7, P.sky1, P.silver1);   /* 分隔色带 */
@@ -2700,7 +2700,7 @@ async function exportExcelCustomer(){
   pairs.forEach(p=>{
     put(r, 1, p[0], { size: 9, bold: true, color: P.navy, span: [1, 2], fill: P.ice, border: 'hair', borderColor: P.lineSoft });
     put(r, 3, p[1], { size: 9.5, color: P.ink, span: [3, 7], border: 'hair', borderColor: P.lineSoft });
-    ws.getRow(r).height = 18;
+    ws.getRow(r).height = 16;
     r++;
   });
   /* 表头 */
@@ -2708,14 +2708,14 @@ async function exportExcelCustomer(){
   const hdr = [t('col_no'), t('col_item'), t('q_unit'), t('col_qty'), t('col_unitprice') + ' (' + data.cur + ')', t('col_amount') + ' (' + data.cur + ')', t('col_remark')];
   hdr.forEach((v,i)=> put(r, i+1, v, { size: 9, bold: true, color: P.navy, border: 'hair', borderColor: P.line }));
   GVX.gradRow(ws, r, 1, 7, P.sky2, P.silver1, { border: true, borderStyle: 'hair', borderColor: P.line });
-  ws.getRow(r).height = 26;
+  ws.getRow(r).height = 23;
   r++;
   const subRows = [];
   let no = 0;
   data.segs.forEach(seg=>{
     put(r, 1, seg.name, { size: 10, bold: true, color: P.navy, span: [1, 7], border: 'hair', borderColor: P.lineSoft });
     GVX.gradRow(ws, r, 1, 7, P.sky3, P.silver2, { border: true, borderStyle: 'hair', borderColor: P.lineSoft });
-    ws.getRow(r).height = 22;
+    ws.getRow(r).height = 18;
     r++;
     const start = r;
     seg.rows.forEach(x=>{
@@ -2733,18 +2733,18 @@ async function exportExcelCustomer(){
     put(r, 6, { formula:'SUM(F' + start + ':F' + (r-1) + ')', result: seg.subtotal }, { size: 9.5, bold: true, color: P.navy, numFmt: '#,##0.00', border: 'hair', borderColor: P.lineSoft });
     put(r, 7, '', { border: 'hair', borderColor: P.lineSoft });
     subRows.push('F' + r);
-    ws.getRow(r).height = 19;
+    ws.getRow(r).height = 17;
     r++;
   });
   /* 总计 */
   put(r, 1, t('q_total'), { size: 13, bold: true, color: P.navy, span: [1, 5], fill: P.total, border: 'thin', borderColor: P.line });
   put(r, 6, { formula: subRows.join('+'), result: data.total }, { size: 13, bold: true, color: P.navy, numFmt: '#,##0.00', fill: P.total, border: 'thin', borderColor: P.line });
   put(r, 7, t('est') + ' ' + money(conv(data.total, data.cur, data.other), data.other), { size: 8.5, color: P.muted, fill: P.total, border: 'thin', borderColor: P.line });
-  ws.getRow(r).height = 30;
+  ws.getRow(r).height = 27;
   r += 2;
   /* 报价说明 */
   put(r, 1, t('q_terms'), { size: 9.5, bold: true, color: P.navy, ...full });
-  ws.getRow(r).height = 20;
+  ws.getRow(r).height = 18;
   var termsRow = r;   /* 说明块首行：左右两侧行业线稿挂在这一行 */
   r++;
   quoteTerms().forEach(x=>{
@@ -2758,7 +2758,7 @@ async function exportExcelCustomer(){
     r++;
     put(r, 1, '备注 / REMARK（地址通行核验）', { size: 9.5, bold: true, color: P.navy, ...full });
     var remarkRow = r;   /* 备注块首行：右侧空位放中澳航线示意 */
-    ws.getRow(r).height = 20;
+    ws.getRow(r).height = 18;
     r++;
     var lines = [
       '核验结论：' + (VZ[an.verdict] || an.verdict) + '（柜型 ' + (an.ctn || '-') + '）',
@@ -2785,13 +2785,13 @@ async function exportExcelCustomer(){
       r++;
       put(r, 1, '国内费用 / CHINA ORIGIN CHARGES（货代装柜）', { size: 9.5, bold: true, color: P.navy, ...full });
       GVX.gradRow(ws, r, 1, 7, P.sky3, P.silver2);
-      ws.getRow(r).height = 20;
+      ws.getRow(r).height = 18;
       r++;
       ['费用项','RMB','AUD','USD','说明'].forEach(function(v5, ii){
         put(r, ii+1, v5, { size: 9, bold: true, color: P.navy, border: 'hair', borderColor: P.line });
       });
       GVX.gradRow(ws, r, 1, 5, P.sky2, P.silver1, { border: true, borderStyle: 'hair', borderColor: P.line });
-      ws.getRow(r).height = 22;
+      ws.getRow(r).height = 18;
       r++;
       var tR = 0, tA = 0, tU = 0;
       window.__chinaCharges.forEach(function(x){
@@ -2804,7 +2804,7 @@ async function exportExcelCustomer(){
       ['合计', Math.round(tR*100)/100, Math.round(tA*100)/100, Math.round(tU*100)/100, '汇率 1AUD=4.58RMB / 1USD=6.6RMB'].forEach(function(v7, ii){
         put(r, ii+1, v7, { size: 9, bold: true, color: P.navy, fill: P.total, border: 'hair', borderColor: P.line });
       });
-      ws.getRow(r).height = 20;
+      ws.getRow(r).height = 18;
       r++;
       put(r, 1, '说明：货代装柜 = 装柜费（1500 RMB/20GP、2200 RMB/40GP、2200 RMB/40HQ）+ 叉车费（35 RMB/件）+ 点箱人工费（1000 RMB/票），上述国内费用已按汇率折算计入本报价总价；工厂装柜则不含以上三项，由客户自行装柜。', { size: 8.5, bold: true, color: 'FF9E4B3F', ...full });
       r++;
@@ -2827,14 +2827,14 @@ async function exportExcelCustomer(){
         r++;
         put(r, 1, '箱单明细 / PACKING LIST（来自客户档案）', { size: 9.5, bold: true, color: P.navy, ...full });
         GVX.gradRow(ws, r, 1, 7, P.sky3, P.silver2);
-        ws.getRow(r).height = 20;
+        ws.getRow(r).height = 18;
         r++;
         var hd2 = ['#','品名','件数','长(cm)','宽(cm)','高(cm)','单重(kg)','包装'];
         hd2.forEach(function(v2, ii){
           put(r, ii+1, v2, { size: 9, bold: true, color: P.navy, border: 'hair', borderColor: P.line });
         });
         GVX.gradRow(ws, r, 1, 8, P.sky2, P.silver1);
-        ws.getRow(r).height = 22;
+        ws.getRow(r).height = 18;
         r++;
         var totQ = 0, totCbm = 0, totW = 0;
         items.forEach(function(it, idx){
@@ -2861,7 +2861,7 @@ async function exportExcelCustomer(){
         r++;
         put(r, 1, '整柜装柜方案 / LOADING PLAN（来自客户档案）', { size: 9.5, bold: true, color: P.navy, ...full });
         GVX.gradRow(ws, r, 1, 7, P.sky3, P.silver2);
-        ws.getRow(r).height = 20;
+        ws.getRow(r).height = 18;
         r++;
         var planLines = [
           '推荐柜型：' + (rr2.containerType || rr2.recommended || '-') + ' × ' + (rr2.containerCount || 1),
@@ -2874,26 +2874,32 @@ async function exportExcelCustomer(){
     }
   }catch(e){}
   r++;
-  put(r, 1, t('q_thanks'), { size: 9.5, bold: true, color: P.accent, ...full, height: 24 });
-  /* 说明区左右两侧的行业线稿（淡钢蓝，位于正文空白处，不压字） */
+  put(r, 1, t('q_thanks'), { size: 9.5, bold: true, color: P.accent, ...full, height: 21 });
+  GVX.autofit(ctx, ws, { base: 0.92, min: 16 });
+  /* ---- 页脚行业带 + 补足到 A4 比例：打印时左右与底部不留白 ---- */
   try{
-    if(typeof termsRow === 'number'){
-      var _L = (GVX.sideArtLeftDataUrl ? GVX.sideArtLeftDataUrl() : '');
-      var _R = (GVX.sideArtRightDataUrl ? GVX.sideArtRightDataUrl() : '');
-      if(_L){ const idL = wb.addImage({ base64: String(_L).split(',')[1], extension:'png' });
-        ws.addImage(idL, { tl:{ col:0, row: termsRow - 1 }, ext:{ width: 168, height: 166 } }); }
-      if(_R){ const idR = wb.addImage({ base64: String(_R).split(',')[1], extension:'png' });
-        ws.addImage(idR, { tl:{ col:6, row: termsRow - 1 }, ext:{ width: 168, height: 126 } }); }
-      var _RT = (GVX.routeArtDataUrl ? GVX.routeArtDataUrl() : '');
-      if(_RT && typeof remarkEndRow === 'number'){
-        const idRT = wb.addImage({ base64: String(_RT).split(',')[1], extension:'png' });
-        /* 与两侧线稿同宽（168px），贴着备注正文右侧空位，不压字 */
-        ws.addImage(idRT, { tl:{ col:6, row: remarkRow + 2 }, ext:{ width: 168, height: 63 } });
-      }
+    var _band = (GVX.footerBandDataUrl ? GVX.footerBandDataUrl() : '');
+    if(_band){
+      r++;
+      ws.getRow(r).height = 8;
+      r++;
+      ws.getRow(r).height = 62;
+      var bandImg = wb.addImage({ base64: String(_band).split(',')[1], extension:'png' });
+      ws.addImage(bandImg, { tl:{ col:0, row: r - 1 }, ext:{ width: 794, height: 60 } });
+    }
+  }catch(e){}
+  /* 把总高度补到 A4 比例（宽 794px → 高 1123px），否则打印两侧或底部会出现白边 */
+  try{
+    var totalH = 0;
+    for(var rr = 1; rr <= r; rr++) totalH += (ws.getRow(rr).height || 15);
+    var targetH = 1123 * 72 / 96;      /* A4 高度（pt） */
+    var pad = targetH - totalH;
+    if(pad > 1){
+      r++;
+      ws.getRow(r).height = Math.min(pad, 400);
     }
   }catch(e){}
   ws.pageSetup.printArea = 'A1:G' + r;
-  GVX.autofit(ctx, ws, { base: 0.92, min: 16 });
   let buf = await wb.xlsx.writeBuffer();
   try{ if(GVX) buf = await GVX.patchBackground(buf, {}); }catch(e){}
   const blob = new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
