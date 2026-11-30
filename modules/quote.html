@@ -6,7 +6,7 @@
 <base target="_self">
 <title>FCL 整柜自动报价 · 澳洲FCL客户管理系统</title>
 <script src="../vendor/exceljs.min.mjs"></script>
-<script src="../js/excel-quote-style.mjs?v=20261130b"></script>
+<script src="../js/excel-quote-style.mjs?v=20261130c"></script>
 <script src="../js/clearance.mjs?v=20261119a"></script>
 <script src="../js/chafta.mjs?v=20261119a"></script>
 <style>
@@ -2883,7 +2883,7 @@ async function exportExcelCustomer(){
       
       
       r++;
-      ws.getRow(r).height = 8;
+      ws.getRow(r).height = 34;
       r++;
       ws.getRow(r).height = 42;
       var bandImg = wb.addImage({ base64: String(_band).split(',')[1], extension:'png' });
